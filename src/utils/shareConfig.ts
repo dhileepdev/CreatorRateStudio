@@ -16,6 +16,7 @@ import {
 } from '../types/calculator';
 
 export const SHARE_CONFIG_QUERY_PARAM = 'cfg';
+const MAX_SHARE_CONFIG_LENGTH = 8192;
 
 interface EncodedSharePayload {
   v: 1;
@@ -71,7 +72,9 @@ export function encodeShareConfig(
 export function decodeShareConfig(
   encoded: string
 ): { profile: CreatorProfile; scope: DealScope } | null {
-  if (!encoded || encoded.trim() === '') return null;
+  if (!encoded || encoded.trim() === '' || encoded.length > MAX_SHARE_CONFIG_LENGTH) {
+    return null;
+  }
   const bytes = fromBase64Url(encoded.trim());
   if (!bytes) return null;
 
@@ -161,7 +164,7 @@ export function decodeShareConfig(
         typeof rawProfile.customCpm === 'number' &&
         Number.isFinite(rawProfile.customCpm) &&
         rawProfile.customCpm > 0
-          ? rawProfile.customCpm
+          ? Math.min(10000, rawProfile.customCpm)
           : null,
       followerCount: toNonNegativeNumber(
         rawProfile.followerCount,

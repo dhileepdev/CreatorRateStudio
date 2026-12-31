@@ -265,7 +265,7 @@ export const ContractNegotiationStrategyModal: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-slate-950/75"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -277,7 +277,7 @@ export const ContractNegotiationStrategyModal: React.FC<
         role="dialog"
         aria-modal="true"
         aria-labelledby="contract-negotiation-strategy-title"
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden"
       >
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 flex items-start justify-between gap-4 shrink-0">
@@ -308,7 +308,7 @@ export const ContractNegotiationStrategyModal: React.FC<
             type="button"
             onClick={onClose}
             aria-label="Close Negotiation Strategy modal"
-            className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -454,7 +454,7 @@ export const ContractNegotiationStrategyModal: React.FC<
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />
                   Drafting Rebuttals...
                 </>
               ) : strategy ? (
@@ -535,7 +535,7 @@ export const ContractNegotiationStrategyModal: React.FC<
           {/* Loading Skeleton */}
           {loading && (
             <div className="space-y-4" aria-busy="true" aria-label="Generating contract rebuttals">
-              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2.5 animate-pulse">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2.5 motion-safe:animate-pulse">
                 <div className="h-3.5 w-48 bg-slate-200 dark:bg-slate-800 rounded" />
                 <div className="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded" />
                 <div className="h-3 w-5/6 bg-slate-200 dark:bg-slate-800 rounded" />
@@ -543,7 +543,7 @@ export const ContractNegotiationStrategyModal: React.FC<
               {flaggedClauses.slice(0, 3).map((c) => (
                 <div
                   key={`skel-${c.clauseId}`}
-                  className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3 animate-pulse"
+                  className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3 motion-safe:animate-pulse"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="h-4 w-56 bg-slate-200 dark:bg-slate-800 rounded" />

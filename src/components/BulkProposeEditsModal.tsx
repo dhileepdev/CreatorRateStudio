@@ -199,14 +199,14 @@ export const BulkProposeEditsModal: React.FC<BulkProposeEditsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bulk-propose-edits-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -240,7 +240,7 @@ export const BulkProposeEditsModal: React.FC<BulkProposeEditsModalProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-700 dark:bg-blue-600 rounded-lg hover:bg-blue-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw
-                  className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
+                  className={`w-3.5 h-3.5 ${loading ? 'motion-safe:animate-spin' : ''}`}
                   aria-hidden="true"
                 />
                 {proposal ? 'Regenerate Edits' : 'Generate Edits'}
@@ -250,7 +250,7 @@ export const BulkProposeEditsModal: React.FC<BulkProposeEditsModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close Bulk Propose Edits modal"
-              className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+              className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -282,7 +282,7 @@ export const BulkProposeEditsModal: React.FC<BulkProposeEditsModalProps> = ({
           ) : loading ? (
             <div className="py-14 flex flex-col items-center justify-center text-center gap-3">
               <Loader2
-                className="w-6 h-6 text-blue-700 dark:text-blue-400 animate-spin"
+                className="w-6 h-6 text-blue-700 dark:text-blue-400 motion-safe:animate-spin"
                 aria-hidden="true"
               />
               <div className="space-y-1">

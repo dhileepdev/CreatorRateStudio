@@ -39,7 +39,7 @@ export const CurrencyProModal: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-slate-950/75"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -51,7 +51,7 @@ export const CurrencyProModal: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-labelledby="currency-pro-modal-title"
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden"
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 flex items-start justify-between gap-4">
@@ -76,7 +76,7 @@ export const CurrencyProModal: React.FC<{
             type="button"
             onClick={closeProModal}
             aria-label="Close currency plan modal"
-            className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -190,7 +190,7 @@ export const CurrencyProModal: React.FC<{
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <RefreshCw
-                    className={`w-3 h-3 ${fxMetadata.isRefreshing ? 'animate-spin' : ''}`}
+                    className={`w-3 h-3 ${fxMetadata.isRefreshing ? 'motion-safe:animate-spin' : ''}`}
                     aria-hidden="true"
                   />
                   {fxMetadata.isRefreshing ? 'Updating...' : 'Refresh Rates'}

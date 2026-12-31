@@ -17,7 +17,6 @@ import {
   Scale,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Square,
   Trash2,
   X,
@@ -758,34 +757,14 @@ export const ContractAuditSection: React.FC<ContractAuditSectionProps> = ({
     );
   }, [riskAssessment.weightCounts]);
 
-  const summaryBadgeTone =
+  const summaryScoreTone =
     flaggedClauseIds.length === 0
-      ? {
-          container:
-            'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300',
-          score: 'text-slate-900 dark:text-slate-100',
-          icon: 'text-emerald-700 dark:text-emerald-400',
-        }
+      ? 'text-emerald-700 dark:text-emerald-400'
       : riskAssessment.level === 'critical'
-        ? {
-            container:
-              'bg-red-50/80 dark:bg-red-950/50 border-red-200 dark:border-red-800/80 text-red-900 dark:text-red-200',
-            score: 'text-red-700 dark:text-red-400',
-            icon: 'text-red-700 dark:text-red-400',
-          }
+        ? 'text-red-700 dark:text-red-400'
         : riskAssessment.level === 'high'
-          ? {
-              container:
-                'bg-orange-50/80 dark:bg-orange-950/50 border-orange-200 dark:border-orange-800/80 text-orange-900 dark:text-orange-200',
-              score: 'text-orange-700 dark:text-orange-400',
-              icon: 'text-orange-700 dark:text-orange-400',
-            }
-          : {
-              container:
-                'bg-amber-50/80 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200',
-              score: 'text-amber-700 dark:text-amber-400',
-              icon: 'text-amber-700 dark:text-amber-400',
-            };
+          ? 'text-orange-700 dark:text-orange-400'
+          : 'text-amber-700 dark:text-amber-400';
 
   const hasCounterpartyProfile = useMemo(
     () => hasCounterpartyProfileDetails(brandAgencyProfile),
@@ -899,59 +878,40 @@ export const ContractAuditSection: React.FC<ContractAuditSectionProps> = ({
   return (
     <section id="contract-audit" className="space-y-6 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="space-y-1.5">
           <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
-            15-Clause Contract Red-Flag Audit & Counter-Pitch Scripts
+            15-Clause Contract Red-Flag Audit &amp; Counter-Pitch Scripts
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Screen brand agreements for predatory IP transfers, indefinite exclusivity, and delayed payouts—then generate copy-ready replacement clauses and negotiation replies.
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          {/* Flagged Clauses & Cumulative Risk Weight Summary Badge */}
-          <div
+          <p
             role="status"
             aria-label={`${flaggedClauseIds.length} of ${CONTRACT_RED_FLAGS.length} clauses flagged, cumulative risk weight score ${cumulativeRiskWeightScore} points`}
-            title={`Cumulative Risk Weight: ${riskAssessment.weightCounts.critical} Critical (${riskAssessment.weightCounts.critical * RISK_WEIGHT_POINTS.critical} pts) + ${riskAssessment.weightCounts.moderate} Moderate (${riskAssessment.weightCounts.moderate * RISK_WEIGHT_POINTS.moderate} pts) + ${riskAssessment.weightCounts.low} Low (${riskAssessment.weightCounts.low * RISK_WEIGHT_POINTS.low} pts) = ${cumulativeRiskWeightScore} pts`}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 ${summaryBadgeTone.container}`}
+            className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5"
           >
-            {flaggedClauseIds.length === 0 ? (
-              <ShieldCheck
-                className={`w-3.5 h-3.5 shrink-0 ${summaryBadgeTone.icon}`}
-                aria-hidden="true"
-              />
-            ) : (
-              <ShieldAlert
-                className={`w-3.5 h-3.5 shrink-0 ${summaryBadgeTone.icon}`}
-                aria-hidden="true"
-              />
-            )}
-            <span className="font-mono font-semibold tabular-nums">
-              {flaggedClauseIds.length} / {CONTRACT_RED_FLAGS.length} Flagged
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {flaggedClauseIds.length}/{CONTRACT_RED_FLAGS.length} flagged
             </span>
-            <span
-              className="h-3.5 w-px bg-current opacity-20"
-              aria-hidden="true"
-            />
-            <span className="font-mono tabular-nums">
-              <span className="opacity-75">Risk Weight: </span>
-              <strong className={`font-bold ${summaryBadgeTone.score}`}>
+            <span aria-hidden="true">·</span>
+            <span>
+              <strong className={`font-semibold ${summaryScoreTone}`}>
                 {cumulativeRiskWeightScore} pts
-              </strong>
+              </strong>{' '}
+              risk weight
             </span>
             {flaggedClauseIds.length > 0 && (
               <>
-                <span
-                  className="hidden sm:inline h-3.5 w-px bg-current opacity-20"
-                  aria-hidden="true"
-                />
-                <span className="hidden sm:inline font-mono text-[11px] tabular-nums opacity-85">
-                  {riskAssessment.weightCounts.critical}C · {riskAssessment.weightCounts.moderate}M · {riskAssessment.weightCounts.low}L
+                <span aria-hidden="true">·</span>
+                <span>
+                  {riskAssessment.weightCounts.critical}C / {riskAssessment.weightCounts.moderate}M / {riskAssessment.weightCounts.low}L
                 </span>
               </>
             )}
-          </div>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <button
             type="button"
             onClick={() => setStrategyModalOpen(true)}

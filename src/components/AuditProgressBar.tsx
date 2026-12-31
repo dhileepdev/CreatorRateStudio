@@ -134,7 +134,7 @@ export const AuditProgressBar: React.FC<AuditProgressBarProps> = ({
         aria-valuenow={completionPct}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
+        className="h-2 w-full rounded-sm bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
       >
         {clearedBarPct > 0 && (
           <div

@@ -190,7 +190,7 @@ export const ClauseLegalGlossaryPopover: React.FC<ClauseLegalGlossaryPopoverProp
               transform:
                 coords.placement === 'top' ? 'translateY(-100%)' : 'translateY(0)',
             }}
-            className="z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-4 space-y-3 text-left"
+            className="z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-4 space-y-3 text-left"
           >
             <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
               <div className="min-w-0">
@@ -206,7 +206,7 @@ export const ClauseLegalGlossaryPopover: React.FC<ClauseLegalGlossaryPopoverProp
                 type="button"
                 onClick={closeImmediately}
                 aria-label="Close legal definitions"
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition-colors cursor-pointer shrink-0"
+                className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 rounded transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

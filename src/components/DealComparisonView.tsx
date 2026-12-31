@@ -1491,10 +1491,10 @@ export const DealComparisonView: React.FC<DealComparisonViewProps> = ({
                         allDealsGoalSummary.targetMonthlyRevenue,
                         currency
                       )} Target Monthly Revenue`}
-                      className="h-3 w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full overflow-hidden"
+                      className="h-3 w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden"
                     >
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
+                        className={`h-full rounded-sm transition-all duration-300 ${
                           allDealsGoalSummary.coveragePct >= 100
                             ? 'bg-emerald-600 dark:bg-emerald-500'
                             : 'bg-blue-700 dark:bg-blue-500'

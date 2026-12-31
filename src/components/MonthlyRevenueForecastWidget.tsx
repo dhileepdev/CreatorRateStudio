@@ -427,7 +427,7 @@ export const MonthlyRevenueForecastWidget: React.FC<MonthlyRevenueForecastWidget
               </span>
             </div>
             <div
-              className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
+              className="h-2 w-full rounded-sm bg-slate-100 dark:bg-slate-800 overflow-hidden flex"
               role="img"
               aria-label={`Annual revenue mix: ${forecast.baseSharePct}% creative base fees and ${forecast.ridersSharePct}% commercial rights riders`}
             >

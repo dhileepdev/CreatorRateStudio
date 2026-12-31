@@ -1,39 +1,211 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  :root {
-    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
-  html {
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
-    color-scheme: light;
-  }
+:root {
+  --surface-canvas: #f5f7fb;
+  --surface-panel: #ffffff;
+  --surface-subtle: #edf1f7;
+  --border-hairline: #dfe5ee;
+  --border-strong: #c8d2e1;
+  --ink-primary: #0b1220;
+  --ink-secondary: #334155;
+  --ink-muted: #58657a;
+  --accent-primary: #1d4ed8;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-hover: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-edge: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 12px 36px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-spot: rgba(29, 78, 216, 0.085);
+}
 
-  html.dark {
-    color-scheme: dark;
-  }
+html.dark {
+  color-scheme: dark;
+  --surface-canvas: #060a12;
+  --surface-panel: #0d1421;
+  --surface-subtle: #141d2e;
+  --border-hairline: #1c2638;
+  --border-strong: #2e3b52;
+  --ink-primary: #f4f6fa;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #93a2b8;
+  --accent-primary: #3b82f6;
+  --glass-bg: rgba(15, 23, 39, 0.62);
+  --glass-bg-hover: rgba(19, 29, 49, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-spot: rgba(59, 130, 246, 0.16);
+}
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
-  }
+html {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
-  .font-mono {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+html.dark body {
+  letter-spacing: 0.005em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Frosted architectural glass surface with cursor-tracking light well (never applied over WebGL) */
+.bento-glass {
+  position: relative;
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bento-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--glass-spot),
+    transparent 62%
+  );
+  transition: opacity 280ms ease;
+}
+
+.bento-glass:hover::before {
+  opacity: 1;
+}
+
+.bento-glass:hover {
+  background-color: var(--glass-bg-hover);
+}
+
+/* Kinetic masked hero entrance */
+@keyframes heroMaskRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.hero-mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.hero-mask-inner {
+  display: inline-block;
+  animation: heroMaskRise 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Kinetic word swap */
+@keyframes kineticWordIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 62%, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.kinetic-word-in {
+  display: inline-block;
+  animation: kineticWordIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Seamless marquee ticker */
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track,
+.marquee-wrapper:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Scroll reveal helper */
+.reveal-section {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero-mask-inner,
+  .kinetic-word-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

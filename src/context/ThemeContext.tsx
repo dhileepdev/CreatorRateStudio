@@ -1,78 +1,46 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
-
-export type ThemeMode = 'light' | 'dark';
-
-const THEME_STORAGE_KEY = 'creator_rate_studio_theme_v1';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 interface ThemeContextValue {
-  theme: ThemeMode;
   isDark: boolean;
-  setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+const STORAGE_KEY = 'creator_rate_studio_theme_v1';
 
-function resolveInitialTheme(): ThemeMode {
+function readInitialTheme(): boolean {
   try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'dark' || stored === 'light') {
-      return stored;
-    }
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-    ) {
-      return 'dark';
-    }
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
   } catch {
-    // Ignore storage access failures
+    // Ignore storage access errors
   }
-  return 'light';
+  return false;
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [theme, setThemeState] = useState<ThemeMode>(resolveInitialTheme);
+  const [isDark, setIsDark] = useState<boolean>(readInitialTheme);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
     } catch {
-      // Ignore storage quota failures
+      // Ignore storage access errors
     }
-  }, [theme]);
-
-  const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+  }, [isDark]);
 
   return (
     <ThemeContext.Provider
-      value={{
-        theme,
-        isDark: theme === 'dark',
-        setTheme,
-        toggleTheme,
-      }}
+      value={{ isDark, toggleTheme: () => setIsDark((prev) => !prev) }}
     >
       {children}
     </ThemeContext.Provider>
@@ -82,7 +50,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error('useTheme must be used inside ThemeProvider');
   }
   return ctx;
 }
