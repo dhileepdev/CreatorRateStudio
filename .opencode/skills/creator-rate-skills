@@ -1,0 +1,270 @@
+# CreatorRateStudio Skills
+
+## Project-Specific Skills for CreatorRateStudio
+
+This directory contains skills specific to the CreatorRateStudio SaaS project.
+
+### Available Skills
+
+| Skill | Description |
+|-------|-------------|
+| `$frontend-ui` | Frontend UI implementation with React, Tailwind, and design system |
+| `$api-integration` | API integration and backend services |
+| `$database-migration` | Database schema changes and migrations |
+| `$security-review` | Security audit and vulnerability scanning |
+| `$accessibility-audit` | WCAG 2.2 AA accessibility audit |
+| `$performance-optimization` | Performance profiling and optimization |
+| `$test-strategy` | Test planning and execution strategy |
+| `$deployment` | Deployment pipeline and release management |
+| `$code-review` | Code review and quality assessment |
+
+## How to Use
+
+```bash
+# Search for a skill
+npx @claude-flow/cli@latest skill search "react query" --project creator-rate-studio
+
+# List available project skills
+npx @claude-flow/cli@latest skill list --project creator-rate-studio
+
+# Execute a project skill
+npx @claude-flow/cli@latest skill run frontend-ui --task "implement creator profile page"
+```
+
+## Skill: frontend-ui
+
+### When to Use
+- Building or modifying React components
+- Implementing design system tokens
+- Creating pages or screens
+- Styling with Tailwind CSS
+
+### Quick Commands
+
+```bash
+# Generate a new component
+npx @claude-flow/cli@latest skill run frontend-ui --task "create creator profile card"
+
+# Review existing UI
+npx @claude-flow/cli@latest skill run frontend-ui --task "audit component accessibility"
+
+# Implement a page
+npx @claude-flow/cli@latest skill run frontend-ui --task "build dashboard page"
+```
+
+### Skill Workflow
+
+1. **Analyze requirements** - Understand the component/screen needs
+2. **Design system check** - Verify design tokens and style guide compliance
+3. **Component implementation** - Build the React component
+4. **Accessibility review** - Ensure WCAG 2.2 AA compliance
+5. **Testing** - Write tests and verify behavior
+6. **Documentation** - Update component docs and design tokens
+
+## Skill: api-integration
+
+### When to Use
+- Creating or modifying API endpoints
+- Integrating with external services (Stripe, AWS, Stripe)
+- Building backend services
+- Setting up webhooks and callbacks
+
+### Quick Commands
+
+```bash
+# Create API endpoint
+npx @claude-flow/cli@latest skill run api-integration --task "create creator rate card API"
+
+# Set up Stripe webhook
+npx @claude-flow/cli@latest skill run api-integration --task "configure Stripe webhook"
+
+# Database migration
+npx @claude-flow/cli@latest skill run api-integration --task "add rate tracking to schema"
+```
+
+### Skill Workflow
+
+1. **Define API contract** - OpenAPI spec or TypeScript interfaces
+2. **Implement handler** - Express/fastify route handler
+3. **Database integration** - Prisma queries or raw SQL
+4. **Authentication** - Verify user permissions
+5. **Error handling** - Structured error responses
+6. **Documentation** - Update API docs
+
+## Skill: database-migration
+
+### When to Use
+- Schema changes via Prisma migrations
+- Adding new tables or columns
+- Data transformations
+- Index optimization
+
+### Quick Commands
+
+```bash
+# Create new migration
+npx @claude-flow/cli@latest skill run database-migration --task "add rate card relations"
+
+# Run migrations
+npx @claude-flow/cli@latest skill run database-migration --task "apply pending migrations"
+
+# Rollback migration
+npx @claude-flow/cli@latest skill run database-migration --task "rollback last migration"
+```
+
+### Skill Workflow
+
+1. **Schema update** - Modify schema.prisma
+2. **Migration generation** - `prisma migrate make <name>`
+3. **Testing** - Run on staging database
+4. **Apply** - `prisma migrate deploy`
+5. **Verification** - Check data integrity
+6. **Rollback plan** - Document reverse migration
+
+## Skill: security-review
+
+### When to Use
+- Before deployment
+- After security-related changes
+- When handling user data
+- When adding new dependencies
+
+### Quick Commands
+
+```bash
+# Run security scan
+npx @claude-flow/cli@latest skill run security-review --task "full security audit"
+
+# Check for secrets
+npx @claude-flow/cli@latest skill run security-review --task "secret detection"
+
+# Verify dependencies
+npx @claude-flow/cli@latest skill run security-review --task "dependency audit"
+```
+
+### Skill Workflow
+
+1. **Secret scanning** - Detect hardcoded credentials
+2. **Dependency audit** - `npm audit`, `snyk test`
+3. **Code analysis** - Look for common vulnerabilities
+4. **Configuration check** - Security headers, CORS, etc.
+5. **Report** - Generate findings and remediation plan
+
+## Skill: accessibility-audit
+
+### When to Use
+- Before launch
+- When adding new components
+- When reviewing existing UI
+- When accessibility complaints arise
+
+### Quick Commands
+
+```bash
+# Run accessibility audit
+npx @claude-flow/cli@latest skill run accessibility-audit --task "WCAG 2.2 AA audit"
+
+# Check specific component
+npx @claude-flow/cli@latest skill run accessibility-audit --task "button accessibility review"
+
+# Review color contrast
+npx @claude-flow/cli@latest skill run accessibility-audit --task "color contrast check"
+```
+
+### Skill Workflow
+
+1. **Automated scan** - Use axe-core, jest-axe
+2. **Manual review** - Keyboard navigation, screen reader testing
+3. **Color contrast** - Verify ≥ 4.5:1 for normal text
+4. **Focus management** - Tab order, focus visible states
+5. **Screen reader** - Test with NVDA, VoiceOver
+6. **Report** - List violations with file:line references
+
+## Skill: performance-optimization
+
+### When to Use
+- When page feels slow
+- Before launch
+- When adding heavy components
+- When optimizing for Core Web Vitals
+
+### Quick Commands
+
+```bash
+# Profile performance
+npx @claude-flow/cli@latest skill run performance-optimization --task "identify bottlenecks"
+
+# Analyze bundle size
+npx @claude-flow/cli@latest skill run performance-optimization --task "bundle analysis"
+
+# Core Web Vitals report
+npx @claude-flow/cli@latest skill run performance-optimization --task "CWV assessment"
+```
+
+### Skill Workflow
+
+1. **Measure** - Lighthouse, Chrome DevTools, Playwright
+2. **Identify** - Bottlenecks, large bundles, slow queries
+3. **Optimize** - Code splitting, image optimization, caching
+4. **Verify** - Re-run metrics, confirm improvements
+5. **Document** - Record before/after values
+
+## Skill: test-strategy
+
+### When to Use
+- Planning new feature tests
+- Before launch
+- When adding complex logic
+- When establishing test coverage goals
+
+### Quick Commands
+
+```bash
+# Plan test strategy
+npx @claude-flow/cli@latest skill run test-strategy --task "define test strategy for v2"
+
+# Write test plan
+npx @claude-flow/cli@latest skill run test-strategy --task "create E2E test plan"
+
+# Review test coverage
+npx @claude-flow/cli@latest skill run test-strategy --task "analyze coverage gaps"
+```
+
+### Skill Workflow
+
+1. **Define scope** - What to test, what's out of scope
+2. **Test types** - Unit, integration, E2E, visual
+3. **Tooling** - Vitest, Playwright, jest-axe
+4. **Coverage goals** - 80% critical paths, 50% overall
+5. **Execution** - Run tests, fix failures
+6. **Report** - Coverage dashboard, failure summary
+
+## Skill: deployment
+
+### When to Use
+- Preparing for release
+- Setting up CI/CD
+- Deploying to production
+- Rollback planning
+
+### Quick Commands
+
+```bash
+# Deploy to production
+npx @claude-flow/cli@latest skill run deployment --task "deploy to prod"
+
+# Create release branch
+npx @claude-flow/cli@latest skill run deployment --task "prepare release v2.0"
+
+# Verify deployment
+npx @claude-flow/cli@latest skill run deployment --task "post-deployment checks"
+```
+
+### Skill Workflow
+
+1. **Pre-deploy checklist** - All tests green, security review passed
+2. **Staging deploy** - Deploy to staging environment first
+3. **Production deploy** - Deploy to production with monitoring
+4. **Post-deploy verification** - Smoke tests, health checks
+5. **Monitoring** - Watch for errors, monitor key metrics
+6. **Rollback plan** - If needed, quick revert process
