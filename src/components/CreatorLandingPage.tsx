@@ -15,6 +15,7 @@ import {
   USAGE_RIGHTS_SPECS,
 } from '../data/benchmarks';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { useScrollScrub } from '../hooks/useScrollScrub';
 import { ExclusivityType, NicheId, PlatformId, UsageRightsTerm } from '../types/calculator';
 import { BenchmarksStage3D } from './BenchmarksStage3D';
 import { CreatorRateSculpture3D } from './CreatorRateSculpture3D';
@@ -71,6 +72,33 @@ const DEAL_TIERS: Array<{
   },
 ];
 
+const ARCHITECTURE_STEPS = [
+  {
+    index: '01',
+    title: 'Base creation fee',
+    accent: 'bg-indigo-600 dark:bg-indigo-500',
+    summary:
+      'Anchored on your median view velocity, deliverable format multiplier, and 2026 niche CPM band—never flat guesswork.',
+    threshold: 0.12,
+  },
+  {
+    index: '02',
+    title: 'Paid ad usage rights',
+    accent: 'bg-cyan-500 dark:bg-cyan-400',
+    summary:
+      'Separate organic reach from 30-day, 90-day, 180-day, or annual whitelisting so brands pay transparently for media licensing.',
+    threshold: 0.44,
+  },
+  {
+    index: '03',
+    title: 'Category exclusivity',
+    accent: 'bg-slate-800 dark:bg-indigo-300',
+    summary:
+      'Price named competitor windows and blanket vertical lockouts explicitly so opportunity cost never hides inside your base fee.',
+    threshold: 0.72,
+  },
+];
+
 function computeRate(
   platform: PlatformId,
   niche: NicheId,
@@ -107,12 +135,24 @@ function formatUsd(amount: number): string {
   }).format(amount);
 }
 
-function handleGlassSpotlight(event: React.MouseEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
+function handleGlassPointerMove(event: React.MouseEvent<HTMLElement>, allowTilt = false) {
+  const el = event.currentTarget;
+  const rect = el.getBoundingClientRect();
   const x = event.clientX - rect.left;
   const y = event.clientY - rect.top;
-  event.currentTarget.style.setProperty('--mx', `${x}px`);
-  event.currentTarget.style.setProperty('--my', `${y}px`);
+  el.style.setProperty('--mx', `${x}px`);
+  el.style.setProperty('--my', `${y}px`);
+  if (allowTilt && rect.width > 0 && rect.height > 0) {
+    const px = x / rect.width - 0.5;
+    const py = y / rect.height - 0.5;
+    el.style.setProperty('--tilt-x', `${(-py * 3.2).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(px * 3.2).toFixed(2)}deg`);
+  }
+}
+
+function handleGlassPointerLeave(event: React.MouseEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty('--tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--tilt-y', '0deg');
 }
 
 export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
@@ -135,9 +175,11 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
   const [quickViews, setQuickViews] = useState<number>(45000);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
+  const architectureScrub = useScrollScrub<HTMLElement>();
+  const benchmarksScrub = useScrollScrub<HTMLElement>();
   const showcaseReveal = useScrollReveal<HTMLElement>(0.08);
-  const benchmarksReveal = useScrollReveal<HTMLElement>(0.1);
-  const closingReveal = useScrollReveal<HTMLElement>(0.12);
+  const benchmarksReveal = useScrollReveal<HTMLElement>(0.08);
+  const closingReveal = useScrollReveal<HTMLElement>(0.1);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -174,14 +216,20 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
         quickNiche,
         quickViews,
         'paid_90d',
-        'named_competitors_30d'
+        'named_competitors_30d',
+        4.2
       ),
     [quickPlatform, quickNiche, quickViews]
   );
 
   const marqueeItems = useMemo(
     () => [
-      ...SOCIAL_PLATFORMS.map((p) => ({ kind: 'platform' as const, id: p.id, label: p.name, detail: p.scopeNote })),
+      ...SOCIAL_PLATFORMS.map((p) => ({
+        kind: 'platform' as const,
+        id: p.id,
+        label: p.name,
+        detail: p.scopeNote,
+      })),
       ...NICHE_LIST.map((n) => ({
         kind: 'cpm' as const,
         id: n.id,
@@ -192,19 +240,26 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
     []
   );
 
+  // Scroll-scrubbed perspective settle for 3D CPM stage (14deg -> 4deg)
+  const benchmarkTilt = 14 - benchmarksScrub.progress * 10;
+
   return (
-    <div className="space-y-20 sm:space-y-24 pb-14">
+    <div className="space-y-20 sm:space-y-24 pb-16">
       {/* 1. 3D Hero + Kinetic Typography */}
       <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-3 lg:pt-8">
-        {/* Restrained architectural ambient wash behind text only (never behind WebGL canvas) */}
+        {/* Ambient Indigo/Cyan light wells strictly behind copy column (never behind WebGL canvas) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -left-16 w-[460px] h-[420px] rounded-full bg-blue-500/12 dark:bg-blue-500/18 blur-[100px] -z-10"
+          className="pointer-events-none absolute -top-16 -left-20 w-[460px] h-[420px] rounded-full bg-indigo-500/12 dark:bg-indigo-500/20 blur-[110px] -z-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-32 w-[260px] h-[220px] rounded-full bg-cyan-400/10 dark:bg-cyan-500/14 blur-[90px] -z-10"
         />
 
         <div className="lg:col-span-5 space-y-6">
           <h1
-            className="font-display font-bold tracking-[-0.035em] text-slate-900 dark:text-slate-100 leading-[1.06] [text-wrap:balance]"
+            className="font-display font-extrabold tracking-[-0.036em] text-slate-900 dark:text-slate-50 leading-[1.06] [text-wrap:balance]"
             style={{ fontSize: 'clamp(2.45rem, 4.4vw, 4.05rem)' }}
           >
             <span className="hero-mask-line">
@@ -215,7 +270,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             <span className="hero-mask-line">
               <span className="hero-mask-inner" style={{ animationDelay: '130ms' }}>
                 brand{' '}
-                <span className="inline-block overflow-hidden align-bottom min-w-[3.4ch] text-blue-700 dark:text-blue-400">
+                <span className="inline-block overflow-hidden align-bottom min-w-[3.4ch] text-[#4f46e5] dark:text-[#818cf8]">
                   <span key={KINETIC_WORDS[wordIndex]} className="kinetic-word-in">
                     {KINETIC_WORDS[wordIndex]}
                   </span>
@@ -229,15 +284,15 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             </span>
           </h1>
 
-          <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-[46ch]">
-            Connect your creator channels to price brand deals from median view velocity, 2026 niche CPM benchmarks, paid ad rights, and exclusivity riders.
+          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-[46ch]">
+            Connect your creator channels to estimate fair sponsorships from median view velocity, 2026 niche CPM bands, paid ad usage rights, and exclusivity terms.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
             <button
               type="button"
               onClick={() => openSignInModal()}
-              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-blue-700 dark:bg-blue-600 rounded-xl hover:bg-blue-800 dark:hover:bg-blue-500 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-[0_10px_28px_-12px_rgba(29,78,216,0.65)]"
+              className="group inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 text-sm font-semibold text-white bg-[#4f46e5] dark:bg-[#6366f1] rounded-xl hover:bg-[#4338ca] dark:hover:bg-[#4f46e5] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-[0_12px_30px_-12px_rgba(79,70,229,0.7)]"
             >
               {authenticated ? 'Manage Platforms' : 'Sign In With Your Platform'}
               <ArrowRight
@@ -249,7 +304,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             <button
               type="button"
               onClick={() => onOpenWorkbench()}
-              className="group inline-flex items-center gap-1 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white underline underline-offset-4 decoration-slate-300 dark:decoration-slate-700 hover:decoration-slate-600 dark:hover:decoration-slate-400 transition-colors cursor-pointer whitespace-nowrap"
+              className="group inline-flex items-center gap-1 min-h-[44px] px-1 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 underline underline-offset-4 decoration-slate-300 dark:decoration-slate-600 hover:decoration-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
             >
               Try calculator as guest
               <ArrowUpRight
@@ -260,7 +315,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
           </div>
         </div>
 
-        {/* Interactive Three.js PBR WebGL Sculpture (zero backdrop-filter over canvas) */}
+        {/* Interactive Three.js PBR WebGL Sculpture (solid opaque dock, zero blur over canvas) */}
         <div className="lg:col-span-7">
           <CreatorRateSculpture3D isDark={isDark} />
         </div>
@@ -268,8 +323,8 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
 
       {/* 2. Kinetic Seamless Platform & CPM Marquee */}
       <section
-        aria-label="Supported networks and 2026 CPM ranges"
-        className="marquee-wrapper relative overflow-hidden border-y border-slate-200/80 dark:border-white/[0.08] py-4"
+        aria-label="Supported creator networks and 2026 CPM ranges"
+        className="marquee-wrapper relative overflow-hidden border-y border-slate-200/85 dark:border-white/[0.08] py-4"
         style={{
           maskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
           WebkitMaskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
@@ -286,10 +341,10 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
               ) : (
                 <span
                   aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full bg-blue-600/75 dark:bg-blue-400/80 shrink-0"
+                  className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 shrink-0"
                 />
               )}
-              <span className="font-display font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-display font-semibold text-slate-800 dark:text-slate-100">
                 {item.label}
               </span>
               <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -300,45 +355,105 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
         </div>
       </section>
 
-      {/* 3. Asymmetric Architectural Bento Grid + Frosted Glassmorphism */}
+      {/* 3. Scroll-Scrubbed 3-Layer Deal Architecture Rail */}
+      <section
+        id="architecture"
+        ref={architectureScrub.ref}
+        className="scroll-mt-24 space-y-10"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 [text-wrap:balance]">
+              Three layers behind every defensible quote
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+              Scroll through the pricing stack mirrored inside the 3D model above and the rate calculator.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative space-y-6">
+          {/* Horizontal scrubbed rail on desktop */}
+          <div
+            aria-hidden="true"
+            className="hidden md:block relative h-[3px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
+          >
+            <div
+              className="h-full w-full origin-left bg-gradient-to-r from-[#4f46e5] via-[#06b6d4] to-[#6366f1] transition-transform duration-100 ease-out"
+              style={{ transform: `scaleX(${Math.max(0.08, architectureScrub.progress)})` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {ARCHITECTURE_STEPS.map((step) => {
+              const active = architectureScrub.progress >= step.threshold;
+              return (
+                <div
+                  key={step.index}
+                  className={`pt-5 md:pt-2 border-t md:border-t-0 border-slate-200 dark:border-slate-800 transition-opacity duration-300 ${
+                    active ? 'opacity-100' : 'opacity-55'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <span className={`w-2.5 h-2.5 rounded-xs ${step.accent}`} aria-hidden="true" />
+                    <span className="font-mono text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                      {step.index}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2 max-w-[42ch]">
+                    {step.summary}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Asymmetric Architectural Bento Grid + Frosted Glassmorphism */}
       <section
         id="showcase"
         ref={showcaseReveal.ref}
         data-visible={showcaseReveal.isVisible}
         className="reveal-section relative scroll-mt-24 space-y-8"
       >
-        {/* Subtle diffused ambient mesh light wells strictly behind frosted glass bento tiles */}
+        {/* Soft diffused Indigo/Cyan ambient light wells strictly behind frosted glass bento tiles */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-8 right-12 w-[420px] h-[420px] rounded-full bg-blue-500/12 dark:bg-blue-600/18 blur-[110px] -z-10"
+          className="pointer-events-none absolute -top-10 right-10 w-[440px] h-[420px] rounded-full bg-indigo-500/14 dark:bg-indigo-500/20 blur-[120px] -z-10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 left-8 w-[380px] h-[340px] rounded-full bg-sky-400/12 dark:bg-sky-500/14 blur-[110px] -z-10"
+          className="pointer-events-none absolute bottom-0 left-8 w-[380px] h-[340px] rounded-full bg-cyan-400/12 dark:bg-cyan-500/16 blur-[110px] -z-10"
         />
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 [text-wrap:balance]">
-              Everything needed to quote cleanly
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 [text-wrap:balance]">
+              Built for creators across every platform
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Connect your social accounts, inspect real rights multipliers, and preview live quotes inside one workspace.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+              Connect social accounts, inspect real usage multipliers, and preview live quotes without leaving this page.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Tile A (col-span-7): Real studio photo + interactive deal layer breakdown */}
+          {/* Tile A (col-span-7): Studio photo + interactive frosted deal-layer switcher */}
           <article
-            onMouseMove={handleGlassSpotlight}
-            className="group lg:col-span-7 relative min-h-[420px] rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-[0_18px_46px_-22px_rgba(15,23,42,0.28)] dark:shadow-[0_22px_54px_-22px_rgba(0,0,0,0.75)] flex flex-col justify-between"
+            onMouseMove={(e) => handleGlassPointerMove(e, true)}
+            onMouseLeave={handleGlassPointerLeave}
+            className="tilt-card group lg:col-span-7 relative min-h-[430px] rounded-3xl overflow-hidden border border-slate-200/85 dark:border-white/10 shadow-[0_20px_52px_-24px_rgba(17,24,39,0.3)] dark:shadow-[0_26px_60px_-24px_rgba(0,0,0,0.8)] flex flex-col justify-between"
           >
             {brokenImages.hero ? (
               <div className="absolute inset-0 bg-slate-900" aria-hidden="true" />
             ) : (
               <img
                 src={heroStudioImg}
+                loading="lazy"
                 alt="Independent creator desk with camera, microphone, and production lighting"
                 referrerPolicy="no-referrer"
                 onError={() => setBrokenImages((prev) => ({ ...prev, hero: true }))}
@@ -347,7 +462,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             )}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#060a12]/92 via-[#060a12]/52 to-[#060a12]/20"
+              className="absolute inset-0 bg-gradient-to-t from-[#090e1a]/94 via-[#090e1a]/55 to-[#090e1a]/22"
             />
 
             <div className="relative z-10 p-6 sm:p-8 flex items-start justify-between gap-4">
@@ -358,9 +473,9 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
               </div>
             </div>
 
-            {/* Frosted dark glass control bar anchored over the studio photograph */}
+            {/* Frosted dark glass switcher anchored over studio photograph */}
             <div className="relative z-10 p-4 sm:p-6">
-              <div className="rounded-2xl bg-slate-950/62 backdrop-blur-xl border border-white/15 p-4 sm:p-5 space-y-4">
+              <div className="rounded-2xl bg-slate-950/66 backdrop-blur-xl border border-white/15 p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label="Example deal structures">
                   {DEAL_TIERS.map((tier) => {
                     const active = tier.id === selectedTierId;
@@ -371,10 +486,10 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setSelectedTierId(tier.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
                           active
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-white/10 text-slate-200 hover:bg-white/18'
+                            ? 'bg-[#4f46e5] text-white shadow-sm'
+                            : 'bg-white/12 text-slate-100 hover:bg-white/20'
                         }`}
                       >
                         {tier.label}
@@ -383,15 +498,18 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                   })}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 border-t border-white/10">
-                  <p className="text-xs text-slate-300 leading-relaxed max-w-sm">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 border-t border-white/12">
+                  <p className="text-xs text-slate-200 leading-relaxed max-w-sm">
                     {selectedTier.note}
-                    <span className="block text-[11px] font-mono text-slate-400 mt-1">
+                    <span className="block text-[11px] font-mono text-slate-300 mt-1">
                       Sample: YouTube · Finance &amp; SaaS · 45k views · 3.5% ER
                     </span>
                   </p>
                   <div className="font-mono tabular-nums text-left sm:text-right shrink-0">
-                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                    <div
+                      key={showcaseBreakdown.total}
+                      className="value-settle text-2xl sm:text-3xl font-bold text-white leading-none"
+                    >
                       {formatUsd(showcaseBreakdown.total)}
                     </div>
                     <div className="text-[11px] text-slate-300 mt-1.5">
@@ -406,19 +524,19 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
           {/* Tile B (col-span-5): Frosted Glass 8-Platform OAuth Hub */}
           <article
             id="platforms"
-            onMouseMove={handleGlassSpotlight}
+            onMouseMove={(e) => handleGlassPointerMove(e, false)}
             className="bento-glass scroll-mt-24 lg:col-span-5 rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                <h3 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
                   Connect your social platforms
                 </h3>
                 <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
                   8 OAuth
                 </span>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 Sign in with any channel below or inspect its setup requirements.
               </p>
             </div>
@@ -435,12 +553,12 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                     type="button"
                     disabled={isConnecting}
                     onClick={() => void connectProvider(platform.id)}
-                    className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-950/50 border border-slate-200/85 dark:border-white/10 hover:border-blue-400/70 dark:hover:border-blue-500/60 hover:bg-white dark:hover:bg-slate-900/80 active:scale-[0.98] transition-all flex items-center justify-between gap-2.5 text-left cursor-pointer disabled:opacity-60"
+                    className="group min-h-[58px] px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-950/55 border border-slate-200/90 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-400/70 hover:bg-white dark:hover:bg-slate-900/85 hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center justify-between gap-2.5 text-left cursor-pointer disabled:opacity-60"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       {isConnecting ? (
                         <Loader2
-                          className="w-4 h-4 text-blue-700 dark:text-blue-400 motion-safe:animate-spin shrink-0"
+                          className="w-4 h-4 text-indigo-600 dark:text-indigo-400 motion-safe:animate-spin shrink-0"
                           aria-hidden="true"
                         />
                       ) : (
@@ -450,7 +568,13 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                         <span className="block font-display text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {platform.name}
                         </span>
-                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <span
+                          className={`block text-[11px] truncate ${
+                            isConnected
+                              ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
                           {isConnected
                             ? 'Connected'
                             : isConnecting
@@ -466,7 +590,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                         isConnected
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : isConfigured
-                            ? 'text-blue-700 dark:text-blue-400'
+                            ? 'text-indigo-600 dark:text-indigo-400'
                             : 'text-slate-400 dark:text-slate-500'
                       }`}
                       aria-hidden="true"
@@ -479,15 +603,17 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
 
           {/* Tile C (col-span-4): Studio Video Photo + Real Usage Rights Multipliers */}
           <article
-            onMouseMove={handleGlassSpotlight}
-            className="bento-glass group lg:col-span-4 rounded-3xl overflow-hidden flex flex-col justify-between"
+            onMouseMove={(e) => handleGlassPointerMove(e, true)}
+            onMouseLeave={handleGlassPointerLeave}
+            className="bento-glass tilt-card group lg:col-span-4 rounded-3xl overflow-hidden flex flex-col justify-between"
           >
-            <div className="relative h-44 overflow-hidden border-b border-slate-200/70 dark:border-white/[0.08]">
+            <div className="relative h-44 overflow-hidden border-b border-slate-200/75 dark:border-white/[0.08]">
               {brokenImages.video ? (
                 <div className="w-full h-full bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
               ) : (
                 <img
                   src={videoSetupImg}
+                  loading="lazy"
                   alt="Creator video camera rig and monitor setup"
                   referrerPolicy="no-referrer"
                   onError={() => setBrokenImages((prev) => ({ ...prev, video: true }))}
@@ -496,18 +622,18 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
               )}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-black/62 via-black/18 to-transparent"
               />
               <h3 className="absolute bottom-3.5 left-5 right-5 font-display text-lg font-bold text-white">
                 Usage rights multipliers
               </h3>
             </div>
 
-            <div className="p-5 divide-y divide-slate-200/75 dark:divide-white/[0.07] text-xs">
+            <div className="p-5 divide-y divide-slate-200/80 dark:divide-white/[0.07] text-xs">
               {USAGE_LIST.slice(1, 6).map((item) => (
-                <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
-                  <span className="text-slate-700 dark:text-slate-300 truncate">{item.label}</span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 shrink-0">
+                <div key={item.id} className="min-h-[38px] py-2 flex items-center justify-between gap-3">
+                  <span className="text-slate-700 dark:text-slate-200 truncate">{item.label}</span>
+                  <span className="font-mono font-semibold tabular-nums text-indigo-700 dark:text-indigo-300 shrink-0">
                     +{Math.round(item.multiplier * 100)}%
                   </span>
                 </div>
@@ -517,26 +643,24 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
 
           {/* Tile D (col-span-4): Frosted Interactive Mini Rate Estimator */}
           <article
-            onMouseMove={handleGlassSpotlight}
+            onMouseMove={(e) => handleGlassPointerMove(e, false)}
             className="bento-glass lg:col-span-4 rounded-3xl p-6 flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-                    Live quick estimator
-                  </h3>
-                </div>
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+                  Live quick estimator
+                </h3>
               </div>
 
               <div className="space-y-3 text-xs">
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-400">Deliverable</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">Deliverable</span>
                   <select
                     value={quickPlatform}
                     onChange={(e) => setQuickPlatform(e.target.value as PlatformId)}
-                    className="w-full h-9 px-3 rounded-lg bg-white/85 dark:bg-slate-950/70 border border-slate-300/80 dark:border-white/15 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-white/90 dark:bg-slate-950/75 border border-slate-300/90 dark:border-white/15 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                   >
                     {PLATFORM_LIST.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -547,11 +671,11 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="font-medium text-slate-600 dark:text-slate-400">Niche</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">Niche</span>
                   <select
                     value={quickNiche}
                     onChange={(e) => setQuickNiche(e.target.value as NicheId)}
-                    className="w-full h-9 px-3 rounded-lg bg-white/85 dark:bg-slate-950/70 border border-slate-300/80 dark:border-white/15 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-white/90 dark:bg-slate-950/75 border border-slate-300/90 dark:border-white/15 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                   >
                     {NICHE_LIST.map((n) => (
                       <option key={n.id} value={n.id}>
@@ -563,7 +687,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
 
                 <label className="block space-y-1.5 pt-0.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-slate-600 dark:text-slate-400">Median views</span>
+                    <span className="font-medium text-slate-600 dark:text-slate-300">Median views</span>
                     <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                       {quickViews.toLocaleString('en-US')}
                     </span>
@@ -575,7 +699,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                     step={5000}
                     value={quickViews}
                     onChange={(e) => setQuickViews(Number(e.target.value))}
-                    className="w-full accent-blue-700 dark:accent-blue-500 cursor-pointer"
+                    className="w-full h-6 accent-[#4f46e5] dark:accent-[#818cf8] cursor-pointer"
                   />
                 </label>
               </div>
@@ -586,14 +710,17 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Est. total (4.2% ER · 90d ads + 30d excl.)
                 </div>
-                <div className="font-mono text-2xl font-bold tabular-nums text-blue-700 dark:text-blue-400 leading-tight mt-0.5">
+                <div
+                  key={quickEstimate.total}
+                  className="value-settle font-mono text-2xl font-bold tabular-nums text-indigo-700 dark:text-indigo-400 leading-tight mt-0.5"
+                >
                   {formatUsd(quickEstimate.total)}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenWorkbench(quickPlatform)}
-                className="group inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="group inline-flex items-center gap-1 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Customize
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -603,15 +730,17 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
 
           {/* Tile E (col-span-4): Mobile Desk Photo + Factual OAuth Security Architecture */}
           <article
-            onMouseMove={handleGlassSpotlight}
-            className="bento-glass group lg:col-span-4 rounded-3xl overflow-hidden flex flex-col justify-between"
+            onMouseMove={(e) => handleGlassPointerMove(e, true)}
+            onMouseLeave={handleGlassPointerLeave}
+            className="bento-glass tilt-card group lg:col-span-4 rounded-3xl overflow-hidden flex flex-col justify-between"
           >
-            <div className="relative h-44 overflow-hidden border-b border-slate-200/70 dark:border-white/[0.08]">
+            <div className="relative h-44 overflow-hidden border-b border-slate-200/75 dark:border-white/[0.08]">
               {brokenImages.desk ? (
                 <div className="w-full h-full bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
               ) : (
                 <img
                   src={mobileDeskImg}
+                  loading="lazy"
                   alt="Minimal mobile creator desk with smartphone and notebook"
                   referrerPolicy="no-referrer"
                   onError={() => setBrokenImages((prev) => ({ ...prev, desk: true }))}
@@ -620,7 +749,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
               )}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-black/62 via-black/18 to-transparent"
               />
               <h3 className="absolute bottom-3.5 left-5 right-5 font-display text-lg font-bold text-white flex items-center gap-2">
                 <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -628,7 +757,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
               </h3>
             </div>
 
-            <div className="p-5 space-y-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <div className="p-5 space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               <p>
                 Every social sign-in runs through popup OAuth 2.0 with single-use CSRF state and PKCE where supported.
               </p>
@@ -640,54 +769,61 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
         </div>
       </section>
 
-      {/* 4. Interactive 3D-Perspective CPM Benchmarks Stage */}
+      {/* 5. Scroll-Linked 3D-Perspective CPM Benchmarks Stage */}
       <section
         id="benchmarks"
-        ref={benchmarksReveal.ref}
+        ref={(node) => {
+          benchmarksReveal.ref.current = node;
+          benchmarksScrub.ref.current = node;
+        }}
         data-visible={benchmarksReveal.isVisible}
-        className="reveal-section scroll-mt-24 pt-12 border-t border-slate-200/80 dark:border-white/[0.08] space-y-8"
+        className="reveal-section scroll-mt-24 pt-12 border-t border-slate-200/85 dark:border-white/[0.08] space-y-8"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 [text-wrap:balance]">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 [text-wrap:balance]">
               2026 CPM ranges and format multipliers
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
               Select a niche column or ledger row to inspect the baseline USD ranges powering the calculator.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onOpenWorkbench()}
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
+            className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-indigo-700 dark:text-indigo-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
           >
             Open calculator
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </button>
         </div>
 
-        <BenchmarksStage3D />
+        <BenchmarksStage3D tiltDegrees={benchmarkTilt} />
       </section>
 
-      {/* 5. Frosted Glass Closing Action Band */}
+      {/* 6. Frosted Glass Closing Action Band */}
       <section
         ref={closingReveal.ref}
         data-visible={closingReveal.isVisible}
         className="reveal-section relative"
       >
         <div
-          onMouseMove={handleGlassSpotlight}
+          onMouseMove={(e) => handleGlassPointerMove(e, false)}
           className="bento-glass rounded-3xl p-8 sm:p-10 lg:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8 overflow-hidden"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 w-72 h-72 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-[80px]"
+            className="pointer-events-none absolute -right-24 -top-24 w-72 h-72 rounded-full bg-indigo-500/18 dark:bg-indigo-500/24 blur-[90px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 -bottom-20 w-60 h-60 rounded-full bg-cyan-400/14 dark:bg-cyan-500/18 blur-[90px]"
           />
           <div className="relative space-y-2 max-w-xl">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 [text-wrap:balance]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 [text-wrap:balance]">
               Price your next brand deal with clear numbers
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
               Sign in with any supported social platform or run an itemized estimate immediately as a guest.
             </p>
           </div>
@@ -696,7 +832,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             <button
               type="button"
               onClick={() => openSignInModal()}
-              className="group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-700 dark:bg-blue-600 rounded-xl hover:bg-blue-800 dark:hover:bg-blue-500 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-[0_10px_28px_-12px_rgba(29,78,216,0.65)]"
+              className="group inline-flex items-center gap-2 min-h-[48px] px-6 py-3 text-sm font-semibold text-white bg-[#4f46e5] dark:bg-[#6366f1] rounded-xl hover:bg-[#4338ca] dark:hover:bg-[#4f46e5] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-[0_12px_28px_-12px_rgba(79,70,229,0.68)]"
             >
               {authenticated ? 'Connected Accounts' : 'Sign In'}
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -704,7 +840,7 @@ export const CreatorLandingPage: React.FC<CreatorLandingPageProps> = ({
             <button
               type="button"
               onClick={() => onOpenWorkbench()}
-              className="px-5 py-3 text-sm font-medium text-slate-800 dark:text-slate-200 bg-white/75 dark:bg-slate-900/65 border border-slate-300/80 dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="min-h-[48px] px-5 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 bg-white/80 dark:bg-slate-900/70 border border-slate-300/90 dark:border-white/15 rounded-xl hover:bg-white dark:hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
               Open Calculator
             </button>

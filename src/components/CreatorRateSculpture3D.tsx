@@ -308,7 +308,7 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
     const scene = new THREE.Scene();
-    const initialBg = targetStateRef.current.isDark ? 0x0b1220 : 0xf1f4f9;
+    const initialBg = targetStateRef.current.isDark ? 0x0f172a : 0xebeef4;
     scene.background = new THREE.Color(initialBg);
     scene.fog = new THREE.Fog(initialBg, 10, 22);
 
@@ -412,11 +412,11 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
       metalness: 0.45,
     });
     const cobaltBaseMat = new THREE.MeshPhysicalMaterial({
-      color: 0x1d4ed8,
+      color: 0x4f46e5,
       roughness: 0.34,
-      metalness: 0.22,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.28,
+      metalness: 0.24,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.26,
     });
     const edgeTickMat = new THREE.MeshBasicMaterial({
       map: edgeTickTex,
@@ -425,28 +425,28 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
       depthWrite: false,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: targetStateRef.current.isDark ? 0x60a5fa : 0x93c5fd,
+      color: targetStateRef.current.isDark ? 0x22d3ee : 0x67e8f9,
       metalness: 0.05,
-      roughness: 0.1,
+      roughness: 0.08,
       transmission: isSoftwareGl ? 0 : 0.72,
       transparent: true,
       opacity: isSoftwareGl ? 0.38 : 1,
       ior: 1.52,
       thickness: 0.45,
-      attenuationColor: new THREE.Color(0x2563eb),
+      attenuationColor: new THREE.Color(0x0891b2),
       attenuationDistance: 2.2,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.06,
       depthWrite: false,
     });
     const exclusRingMat = new THREE.MeshPhysicalMaterial({
-      color: targetStateRef.current.isDark ? 0x334155 : 0x0f172a,
+      color: targetStateRef.current.isDark ? 0x334155 : 0x111827,
       metalness: 0.82,
       roughness: 0.26,
       clearcoat: 0.2,
     });
     const exclusCoreMat = new THREE.MeshStandardMaterial({
-      color: targetStateRef.current.isDark ? 0x3b82f6 : 0x2563eb,
+      color: targetStateRef.current.isDark ? 0x818cf8 : 0x6366f1,
       roughness: 0.38,
       metalness: 0.35,
     });
@@ -661,17 +661,17 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
     let currentExclScale = Math.max(0.28, 0.34 + targetStateRef.current.exclMul * 0.9);
 
     const applyThemeMaterials = (dark: boolean) => {
-      const bgHex = dark ? 0x0b1220 : 0xf1f4f9;
+      const bgHex = dark ? 0x0f172a : 0xebeef4;
       (scene.background as THREE.Color).setHex(bgHex);
       if (scene.fog instanceof THREE.Fog) {
         scene.fog.color.setHex(bgHex);
       }
-      plinthMat.color.setHex(dark ? 0x161f30 : 0xdbe3ee);
+      plinthMat.color.setHex(dark ? 0x162036 : 0xd9e0eb);
       steelMat.color.setHex(dark ? 0xcbd5e1 : 0x94a3b8);
       darkTrimMat.color.setHex(dark ? 0x0f172a : 0x1e293b);
-      exclusRingMat.color.setHex(dark ? 0x334155 : 0x0f172a);
-      exclusCoreMat.color.setHex(dark ? 0x3b82f6 : 0x2563eb);
-      glassMat.color.setHex(dark ? 0x60a5fa : 0x93c5fd);
+      exclusRingMat.color.setHex(dark ? 0x334155 : 0x111827);
+      exclusCoreMat.color.setHex(dark ? 0x818cf8 : 0x6366f1);
+      glassMat.color.setHex(dark ? 0x22d3ee : 0x67e8f9);
       contactShadowMat.opacity = dark ? 0.55 : 0.34;
 
       const nextScaleTex = makeScalePlateTexture(dark, maxAnisotropy);
@@ -878,9 +878,9 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#f1f4f9] dark:bg-[#0b1220] overflow-hidden">
-      {/* Unobstructed 3D viewport */}
-      <div className="relative h-[340px] sm:h-[400px] lg:h-[420px] w-full">
+    <div className="flex flex-col rounded-3xl border border-slate-200/90 dark:border-white/10 bg-[#ebeef4] dark:bg-[#0f172a] overflow-hidden shadow-[0_24px_60px_-28px_rgba(17,24,39,0.28)] dark:shadow-[0_28px_68px_-24px_rgba(0,0,0,0.82)]">
+      {/* Unobstructed 3D viewport (zero backdrop-blur over WebGL) */}
+      <div className="relative h-[340px] sm:h-[400px] lg:h-[430px] w-full">
         {webglUnavailable ? (
           <div
             className="w-full h-full flex items-center justify-center p-8"
@@ -889,14 +889,14 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
           >
             <svg viewBox="0 0 360 280" className="w-full max-w-[340px] h-auto" aria-hidden="true">
               <ellipse cx="180" cy="242" rx="110" ry="22" className="fill-slate-900/15 dark:fill-black/40" />
-              <polygon points="180,152 280,192 180,232 80,192" className="fill-blue-700" />
-              <polygon points="80,192 180,232 180,252 80,212" className="fill-blue-800" />
-              <polygon points="280,192 180,232 180,252 280,212" className="fill-blue-600" />
-              <polygon points="180,96 270,132 180,168 90,132" className="fill-blue-400/55 stroke-blue-300" strokeWidth="1.5" />
-              <polygon points="90,132 180,168 180,184 90,148" className="fill-blue-500/45" />
-              <polygon points="270,132 180,168 180,184 270,148" className="fill-blue-300/45" />
-              <polygon points="180,46 248,74 180,102 112,74" className="fill-slate-800 dark:fill-slate-700 stroke-slate-400" strokeWidth="1.5" />
-              <polygon points="112,74 180,102 180,114 112,86" className="fill-slate-900" />
+              <polygon points="180,152 280,192 180,232 80,192" className="fill-indigo-600" />
+              <polygon points="80,192 180,232 180,252 80,212" className="fill-indigo-700" />
+              <polygon points="280,192 180,232 180,252 280,212" className="fill-indigo-500" />
+              <polygon points="180,96 270,132 180,168 90,132" className="fill-cyan-400/55 stroke-cyan-300" strokeWidth="1.5" />
+              <polygon points="90,132 180,168 180,184 90,148" className="fill-cyan-500/45" />
+              <polygon points="270,132 180,168 180,184 270,148" className="fill-cyan-300/45" />
+              <polygon points="180,46 248,74 180,102 112,74" className="fill-slate-900 dark:fill-slate-700 stroke-indigo-300" strokeWidth="1.5" />
+              <polygon points="112,74 180,102 180,114 112,86" className="fill-slate-950" />
               <polygon points="248,74 180,102 180,114 248,86" className="fill-slate-700" />
             </svg>
           </div>
@@ -910,20 +910,20 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
             onClick={handleResetView}
             aria-label="Reset 3D camera angle"
             title="Reset angle"
-            className="absolute top-3.5 right-3.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.96] transition-all cursor-pointer shadow-xs"
           >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* Unified bottom dock — solid surface (zero backdrop-blur over WebGL) */}
-      <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:px-5 sm:py-4 space-y-4">
+      <div className="border-t border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-4 sm:px-5 sm:py-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Sample deal structure"
-            className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+            className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700"
           >
             {DEAL_TIERS.map((tier) => {
               const selected = tier.id === activeTierId;
@@ -934,10 +934,10 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveTierId(tier.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] ${
                     selected
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'bg-[#4f46e5] dark:bg-[#6366f1] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {tier.label}
@@ -947,7 +947,10 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
           </div>
 
           <div className="text-right">
-            <div className="font-mono text-2xl font-bold tabular-nums text-blue-700 dark:text-blue-400 leading-none">
+            <div
+              key={breakdown.total}
+              className="value-settle font-mono text-2xl font-bold tabular-nums text-indigo-700 dark:text-indigo-400 leading-none"
+            >
               {formatUsd(breakdown.total)}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -956,21 +959,30 @@ export const CreatorRateSculpture3D: React.FC<CreatorRateSculpture3DProps> = ({ 
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+        <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Base Fee</div>
+            <div className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span aria-hidden="true" className="w-2 h-2 rounded-xs bg-indigo-600 dark:bg-indigo-500 inline-block" />
+              Base Fee
+            </div>
             <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
               {formatUsd(SAMPLE_BASE_FEE)}
             </div>
           </div>
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Paid Usage</div>
+            <div className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span aria-hidden="true" className="w-2 h-2 rounded-xs bg-cyan-500 dark:bg-cyan-400 inline-block" />
+              Paid Usage
+            </div>
             <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
               {formatUsd(breakdown.usageFee)}
             </div>
           </div>
           <div>
-            <div className="text-slate-500 dark:text-slate-400">Exclusivity</div>
+            <div className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span aria-hidden="true" className="w-2 h-2 rounded-xs bg-slate-800 dark:bg-indigo-300 inline-block" />
+              Exclusivity
+            </div>
             <div className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
               {formatUsd(breakdown.exclFee)}
             </div>

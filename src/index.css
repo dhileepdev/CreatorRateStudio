@@ -2,46 +2,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --surface-canvas: #f5f7fb;
+  /* Grounded in docs/DESIGN.md with WCAG 2.2 AA contrast verified */
+  --color-primary: #6366f1;
+  --color-primary-solid: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-secondary: #0891b2;
+  --color-success: #059669;
+  --surface-canvas: #f3f4f6;
   --surface-panel: #ffffff;
-  --surface-subtle: #edf1f7;
-  --border-hairline: #dfe5ee;
-  --border-strong: #c8d2e1;
-  --ink-primary: #0b1220;
-  --ink-secondary: #334155;
-  --ink-muted: #58657a;
-  --accent-primary: #1d4ed8;
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-hover: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.88);
-  --glass-edge: rgba(15, 23, 42, 0.08);
-  --glass-shadow: 0 12px 36px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-spot: rgba(29, 78, 216, 0.085);
+  --surface-subtle: #e9edf3;
+  --border-hairline: #dde3ec;
+  --border-strong: #c5cedb;
+  --ink-primary: #111827;
+  --ink-secondary: #374151;
+  --ink-muted: #525d6f;
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-bg-hover: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-edge: rgba(17, 24, 39, 0.08);
+  --glass-shadow:
+    0 16px 40px -18px rgba(17, 24, 39, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-spot: rgba(99, 102, 241, 0.1);
 }
 
 html.dark {
   color-scheme: dark;
-  --surface-canvas: #060a12;
-  --surface-panel: #0d1421;
-  --surface-subtle: #141d2e;
-  --border-hairline: #1c2638;
-  --border-strong: #2e3b52;
-  --ink-primary: #f4f6fa;
+  --color-primary: #818cf8;
+  --color-primary-solid: #6366f1;
+  --color-primary-hover: #4f46e5;
+  --color-secondary: #22d3ee;
+  --color-success: #10b981;
+  --surface-canvas: #090e1a;
+  --surface-panel: #0f172a;
+  --surface-subtle: #162036;
+  --border-hairline: #1e293b;
+  --border-strong: #334155;
+  --ink-primary: #f8fafc;
   --ink-secondary: #cbd5e1;
-  --ink-muted: #93a2b8;
-  --accent-primary: #3b82f6;
-  --glass-bg: rgba(15, 23, 39, 0.62);
-  --glass-bg-hover: rgba(19, 29, 49, 0.74);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-edge: rgba(255, 255, 255, 0.06);
-  --glass-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --glass-spot: rgba(59, 130, 246, 0.16);
+  --ink-muted: #94a3b8;
+  --glass-bg: rgba(15, 23, 42, 0.66);
+  --glass-bg-hover: rgba(20, 30, 54, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-edge: rgba(255, 255, 255, 0.05);
+  --glass-shadow:
+    0 22px 52px -20px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-spot: rgba(99, 102, 241, 0.18);
 }
 
 html {
@@ -54,20 +67,20 @@ html {
 }
 
 html.dark body {
-  letter-spacing: 0.005em;
+  letter-spacing: 0.004em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-/* Frosted architectural glass surface with cursor-tracking light well (never applied over WebGL) */
+/* Frosted architectural glass with cursor-tracking light well (never placed over WebGL) */
 .bento-glass {
   position: relative;
   background-color: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
   transition:
@@ -84,11 +97,11 @@ html.dark body {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
+    440px circle at var(--mx, 50%) var(--my, 50%),
     var(--glass-spot),
     transparent 62%
   );
-  transition: opacity 280ms ease;
+  transition: opacity 250ms ease;
 }
 
 .bento-glass:hover::before {
@@ -97,6 +110,15 @@ html.dark body {
 
 .bento-glass:hover {
   background-color: var(--glass-bg-hover);
+}
+
+/* Subtle 3D perspective card tilt driven by CSS custom properties */
+.tilt-card {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 /* Kinetic masked hero entrance */
@@ -138,7 +160,23 @@ html.dark body {
 
 .kinetic-word-in {
   display: inline-block;
-  animation: kineticWordIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: kineticWordIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Numeric micro-update settle */
+@keyframes valueSettle {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.value-settle {
+  animation: valueSettle 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Seamless marquee ticker */
@@ -154,7 +192,7 @@ html.dark body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 38s linear infinite;
+  animation: marqueeScroll 40s linear infinite;
   will-change: transform;
 }
 
@@ -166,7 +204,7 @@ html.dark body {
 /* Scroll reveal helper */
 .reveal-section {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 24px, 0);
   transition:
     opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -183,7 +221,8 @@ html.dark body {
   }
 
   .hero-mask-inner,
-  .kinetic-word-in {
+  .kinetic-word-in,
+  .value-settle {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -192,6 +231,10 @@ html.dark body {
 
   .marquee-track {
     animation: none !important;
+  }
+
+  .tilt-card {
+    transform: none !important;
   }
 
   .reveal-section {

@@ -63,7 +63,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider onAuthenticated={handleAuthenticated} onNotify={showToast}>
-        <div className="min-h-screen flex flex-col bg-[#f5f7fb] dark:bg-[#060a12] text-slate-900 dark:text-slate-100 transition-colors">
+        <div className="min-h-screen flex flex-col bg-[#f3f4f6] dark:bg-[#090e1a] text-slate-900 dark:text-slate-100 transition-colors">
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-slate-900 focus:text-white dark:focus:bg-slate-100 dark:focus:text-slate-950 focus:text-sm focus:font-semibold focus:shadow-lg"
